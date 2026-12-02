@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111018">
+  <title>Foto Beauty AI — Creative studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111018;
+      --panel: #191821;
+      --panel-soft: #201f29;
+      --line: #302e3a;
+      --text: #f5f3fa;
+      --muted: #9c99a8;
+      --accent: #c4a4ff;
+      --accent-strong: #a87bff;
+      --mint: #a9e5d1;
+      --sidebar-width: 246px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--bg); color: var(--text); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app { position: relative; isolation: isolate; display: flex; min-height: 100vh; }
+    .app:before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 82% 17%, #523d7029, transparent 34%), radial-gradient(ellipse at 14% 82%, #394c6124, transparent 32%); }
+    .app:after { content: ""; position: fixed; z-index: -1; top: -25vw; right: -24vw; width: min(76vw, 980px); aspect-ratio: 1; pointer-events: none; border: 1px solid #c4a4ff20; border-radius: 50%; box-shadow: 0 0 0 30px #c4a4ff0b, 0 0 0 74px #c4a4ff08, 0 0 0 132px #c4a4ff05; animation: page-shockwave 11s ease-in-out infinite; }
+    @keyframes page-shockwave { 0%, 100% { transform: scale(.88); opacity: .46; } 50% { transform: scale(1.05); opacity: .9; } }
+    .sidebar {
+      width: var(--sidebar-width); flex: 0 0 var(--sidebar-width); padding: 25px 16px 18px;
+      display: flex; flex-direction: column; background: #15141c; border-right: 1px solid var(--line);
+      transition: width .2s ease, flex-basis .2s ease, padding .2s ease;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px; margin-bottom: 36px; }
+    .brand-mark {
+      width: 35px; height: 35px; display: grid; place-items: center; border-radius: 12px;
+      background: linear-gradient(145deg, #d9c3ff, #9765ef); color: #211533; font-size: 19px; font-weight: 850;
+    }
+    .brand-name { font-weight: 750; letter-spacing: -.5px; font-size: 15px; }
+    .brand-name span { display: block; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .12em; margin-top: 2px; }
+    .nav-label { color: #777483; text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: .13em; padding: 0 12px 10px; }
+    .nav { display: grid; gap: 5px; }
+    .nav-btn {
+      border: 0; border-radius: 10px; padding: 11px 12px; display: flex; align-items: center; gap: 12px;
+      background: transparent; color: #aaa7b5; text-align: left; cursor: pointer; transition: .15s ease;
+    }
+    .nav-btn:hover { background: #211f29; color: var(--text); }
+    .nav-btn.active { color: #e7d9ff; background: #2a2338; }
+    .nav-icon { width: 18px; text-align: center; font-size: 16px; }
+    .nav-badge { margin-left: auto; font-size: 9px; color: var(--mint); background: #25352f; padding: 4px 6px; border-radius: 5px; }
+    .sidebar-bottom { margin-top: auto; }
+    .plan-card { padding: 14px; margin: 12px 2px 18px; border: 1px solid #373044; border-radius: 12px; background: linear-gradient(145deg, #252031, #1d1b25); }
+    .plan-card strong { display: block; font-size: 12px; margin-bottom: 5px; }
+    .plan-card p { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .plan-card button { border: 0; background: var(--accent); color: #251a35; font-size: 11px; font-weight: 750; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+    .profile { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding: 17px 7px 0; }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(145deg, #eac1aa, #965f70); font-size: 13px; font-weight: 800; }
+    .profile-copy { min-width: 0; }
+    .profile-copy strong { display: block; font-size: 11px; }
+    .profile-copy span { color: var(--muted); font-size: 10px; }
+    .main { min-width: 0; flex: 1; }
+    .topbar { height: 72px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 34px; }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb b { color: var(--text); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-button, .quiet-button, .primary-button, .secondary-button {
+      border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px; background: var(--panel);
+      cursor: pointer; transition: .15s ease; font-size: 11px; font-weight: 650;
+    }
+    .icon-button { width: 35px; height: 35px; padding: 0; font-size: 15px; }
+    .icon-button:hover, .quiet-button:hover, .secondary-button:hover { border-color: #625774; background: #24222e; }
+    .primary-button { background: var(--accent); color: #21162f; border-color: var(--accent); }
+    .primary-button:hover { background: #d3baff; }
+    .workspace { max-width: 1440px; margin: auto; padding: 31px 34px 48px; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+    .eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .16em; font-size: 9px; font-weight: 800; margin: 0 0 8px; }
+    h1 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -1px; margin: 0; }
+    .subheading { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+    .heading-actions { display: flex; gap: 8px; }
+    .studio-layout { display: grid; grid-template-columns: minmax(0, 1fr) 304px; align-items: start; gap: 18px; }
+    .preview-card, .panel, .feature-card, .roleplay-card { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; }
+    .preview-card { padding: 15px; }
+    .preview-toolbar { display: flex; align-items: center; justify-content: space-between; margin: 0 1px 13px; }
+    .preview-label { color: #c9c6d1; font-size: 11px; font-weight: 650; }
+    .preview-meta { display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 10px; }
+    .live-dot { height: 6px; width: 6px; background: var(--mint); border-radius: 50%; display: inline-block; }
+    .canvas {
+      position: relative; min-height: 430px; overflow: hidden; border-radius: 10px; display: grid; place-items: center;
+      background: radial-gradient(ellipse at 68% 28%, #44334f 0, transparent 37%), linear-gradient(145deg, #292733, #17161e 72%);
+    }
+    .art-scene { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 50%, #a88cdb20, transparent 30%), linear-gradient(145deg, #292733, #17161e 72%); }
+    .shock-core { position: absolute; left: 50%; top: 50%; width: 12%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #f3eaff, #b995f1 22%, #8359c633 68%, transparent 72%); box-shadow: 0 0 48px #ac85f277; animation: core-pulse 3.8s ease-in-out infinite; }
+    .shock-ring { position: absolute; left: 50%; top: 50%; width: 16%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(.25); border: 1px solid #decaff80; border-radius: 50%; box-shadow: 0 0 28px #b48bff44, inset 0 0 20px #b48bff22; opacity: 0; animation: ring-expand 4.8s ease-out infinite; }
+    .shock-ring.second { animation-delay: 1.6s; }
+    .shock-ring.third { animation-delay: 3.2s; }
+    @keyframes ring-expand { 0% { transform: translate(-50%, -50%) scale(.25); opacity: 0; } 12% { opacity: .72; } 80%, 100% { transform: translate(-50%, -50%) scale(5.5); opacity: 0; } }
+    @keyframes core-pulse { 50% { transform: translate(-50%, -50%) scale(1.16); opacity: .72; } }
+    @media (prefers-reduced-motion: reduce) {
+      .app:after, .shock-core, .shock-ring { animation: none; }
+    }
+    .canvas-caption { z-index: 3; align-self: end; justify-self: start; padding: 15px; color: #fff; font-size: 10px; text-shadow: 0 1px 8px #000; }
+    .canvas-caption strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .canvas.empty .art-scene, .canvas.empty .canvas-caption { display: none; }
+    .canvas img, .canvas video { display: none; position: absolute; max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; z-index: 1; }
+    .canvas.has-media img, .canvas.has-media video { display: block; }
+    .canvas.has-media .empty-prompt { display: none; }
+    .canvas.has-media .canvas-caption { display: none; }
+    .empty-prompt { z-index: 2; text-align: center; padding: 24px; }
+    .upload-symbol { display: grid; place-items: center; margin: 0 auto 13px; width: 42px; height: 42px; border: 1px solid #514961; border-radius: 12px; background: #282432; color: var(--accent); font-size: 20px; }
+    .empty-prompt strong { display: block; font-size: 13px; }
+    .empty-prompt p { color: var(--muted); font-size: 10px; margin: 7px 0 12px; }
+    .canvas.has-media .empty-prompt { display: none; }
+    .comparison-layer { display: none; position: absolute; inset: 0; overflow: hidden; z-index: 2; --comparison-position: 50%; }
+    .canvas.has-media .comparison-layer:not([hidden]) { display: block; }
+    .comparison-layer .comparison-image { display: block; position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+    .comparison-layer .comparison-after { clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0); }
+    .comparison-divider { position: absolute; top: 0; bottom: 0; left: var(--comparison-position); width: 2px; background: #fff; transform: translateX(-1px); box-shadow: 0 0 8px #000b; pointer-events: none; }
+    .comparison-divider:after { content: "↔"; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #fff; border-radius: 50%; background: #1b1924; color: #fff; transform: translate(-50%, -50%); font-size: 13px; }
+    .comparison-tag { position: absolute; top: 12px; z-index: 1; padding: 5px 8px; border-radius: 5px; background: #17151dc9; color: #fff; font-size: 9px; font-weight: 700; pointer-events: none; }
+    .comparison-tag.before { left: 12px; }
+    .comparison-tag.after { right: 12px; }
+    .comparison-controls { display: grid; grid-template-columns: auto minmax(80px, 1fr) 36px; align-items: center; gap: 10px; margin-top: 12px; color: #d0cdd7; font-size: 10px; }
+    .comparison-controls[hidden] { display: none; }
+    .comparison-controls output { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .preview-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+    .file-name { color: var(--muted); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .preview-buttons { display: flex; gap: 7px; }
+    .preview-buttons button { padding: 7px 9px; font-size: 10px; }
+    .side-panel { display: grid; gap: 13px; }
+    .panel { padding: 16px; }
+    .panel-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .panel-title { font-size: 12px; font-weight: 720; margin: 0; }
+    .small-link { border: 0; background: none; color: var(--accent); padding: 0; cursor: pointer; font-size: 10px; }
+    .magic-button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px; border-radius: 9px; border: 0; background: linear-gradient(100deg, #c8a9ff, #a984f2); color: #21162f; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .magic-button:hover { filter: brightness(1.07); }
+    .glamour-button { width: 100%; margin-top: 9px; padding: 10px; border: 1px solid #6b5887; border-radius: 9px; background: #282235; color: #e8dcff; font-size: 10px; font-weight: 750; cursor: pointer; }
+    .glamour-button:hover, .glamour-button[aria-pressed="true"] { border-color: var(--accent); background: #342847; }
+    .glamour-note { margin: 7px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .range-row { margin-top: 15px; }
+    .range-heading { display: flex; justify-content: space-between; color: #d0cdd7; font-size: 10px; margin-bottom: 8px; }
+    .range-heading output { color: var(--muted); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; height: 3px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+    .model-select { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #201f28; color: var(--text); padding: 10px; font-size: 10px; }
+    .model-description, .prompt-note { color: var(--muted); font-size: 9px; line-height: 1.55; margin: 8px 0 0; }
+    .prompt-label { display: block; color: #d0cdd7; font-size: 10px; margin: 14px 0 7px; }
+    .prompt-input { width: 100%; min-height: 70px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: #201f28; color: var(--text); padding: 9px; font: inherit; font-size: 10px; }
+    .feature-options { display: grid; gap: 8px; margin: 12px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+    .feature-options legend { padding: 0 5px; color: #d0cdd7; font-size: 10px; }
+    .feature-option { display: flex; align-items: flex-start; gap: 8px; color: #d0cdd7; font-size: 9px; line-height: 1.45; }
+    .feature-option input { margin: 1px 0 0; accent-color: var(--accent); }
+    .feature-option small { display: block; color: var(--muted); font-size: 8px; }
+    .detail-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+    .detail-options label { display: flex; align-items: center; gap: 6px; min-width: 0; color: #c9c6d1; font-size: 9px; }
+    .detail-options input { margin: 0; accent-color: var(--accent); }
+    .style-details { width: 100%; margin-top: 9px; border: 1px solid var(--line); border-radius: 8px; background: #201f28; color: var(--text); padding: 8px; font: inherit; font-size: 9px; }
+    .prompt-enhancer { width: 100%; margin-top: 8px; padding: 8px; border: 1px solid #625774; border-radius: 8px; background: #24212e; color: #e8dcff; cursor: pointer; font-size: 10px; font-weight: 700; }
+    .prompt-enhancer:hover { border-color: var(--accent); background: #30283e; }
+    .feature-strip { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .feature-card { padding: 14px; display: flex; align-items: center; gap: 11px; }
+    .feature-icon { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 10px; background: #292434; color: var(--accent); }
+    .feature-card strong { display: block; font-size: 10px; }
+    .feature-card span { display: block; color: var(--muted); font-size: 9px; margin-top: 4px; }
+    .roleplay-view, .library-view { display: none; }
+    .view.active { display: block; }
+    .roleplay-layout { display: grid; grid-template-columns: minmax(0,1fr) 285px; gap: 16px; }
+    .roleplay-card { overflow: hidden; }
+    .chat-head { display: flex; align-items: center; gap: 11px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .character-avatar { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 13px; background: linear-gradient(145deg, #e8ad9f, #8b5f80); font-size: 18px; }
+    .chat-head strong { display: block; font-size: 12px; }
+    .chat-head span { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .adult-badge { margin-left: auto; color: var(--mint); border: 1px solid #385347; background: #202c29; border-radius: 6px; padding: 5px 7px; font-size: 9px; }
+    .messages { min-height: 340px; max-height: 440px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 13px; }
+    .message { max-width: 80%; padding: 11px 13px; border-radius: 12px; background: #24222d; color: #d7d4df; font-size: 11px; line-height: 1.6; }
+    .message.user { margin-left: auto; background: #3a2f4d; color: #f0e9fb; }
+    .message-note { font-size: 9px; color: var(--muted); margin-top: -6px; }
+    .chat-compose { border-top: 1px solid var(--line); padding: 13px; display: flex; gap: 8px; }
+    .chat-compose input { flex: 1; min-width: 0; background: #211f29; border: 1px solid var(--line); border-radius: 9px; color: var(--text); padding: 10px 12px; outline: none; font-size: 11px; }
+    .chat-compose input:focus { border-color: #8065a6; }
+    .safety-note { padding: 12px 14px; border-radius: 10px; color: #aaa6b5; background: #1b1a22; border: 1px solid var(--line); font-size: 10px; line-height: 1.55; }
+    .safety-note strong { color: var(--mint); }
+    .character-art { min-height: 160px; border-radius: 10px; margin: 12px 0; background: radial-gradient(circle at 54% 37%, #e0b5a2 0 13%, transparent 14%), radial-gradient(ellipse at 52% 70%, #796183 0 22%, transparent 23%), linear-gradient(135deg,#3b3046,#211f2b); display: grid; place-items: end start; padding: 12px; color: white; font-size: 10px; }
+    .roleplay-side h2 { font-size: 12px; margin: 0 0 7px; }
+    .roleplay-side p { font-size: 10px; line-height: 1.6; color: var(--muted); margin: 0; }
+    .library-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+    .library-item { border: 1px solid var(--line); background: var(--panel); padding: 10px; border-radius: 12px; }
+    .library-art { aspect-ratio: 1.45; display: grid; place-items: center; border-radius: 8px; color: #ded0f4; font-size: 26px; background: radial-gradient(circle at 52% 42%, #d2a990 0 12%, transparent 13%), linear-gradient(135deg,#40334d,#1f2028); }
+    .library-item strong { display: block; font-size: 10px; margin: 11px 0 4px; }
+    .library-item span { color: var(--muted); font-size: 9px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; padding: 11px 15px; border: 1px solid #494353; background: #24212c; border-radius: 9px; color: var(--text); font-size: 11px; box-shadow: 0 8px 30px #0008; transition: .2s ease; z-index: 10; }
+    .toast.show { transform: translate(-50%,0); opacity: 1; }
+    .mobile-menu { display: none; }
+    .compact .sidebar { width: 76px; flex-basis: 76px; padding-left: 12px; padding-right: 12px; }
+    .compact .brand { padding: 0 8px; }
+    .compact .brand-name, .compact .nav-label, .compact .nav-text, .compact .nav-badge, .compact .plan-card, .compact .profile-copy { display: none; }
+    .compact .nav-btn { justify-content: center; padding: 12px 0; }
+    .compact .profile { justify-content: center; padding-left: 0; padding-right: 0; }
+    @media (max-width: 1000px) {
+      .workspace { padding-left: 22px; padding-right: 22px; }
+      .topbar { padding: 0 22px; }
+      .studio-layout { grid-template-columns: minmax(0,1fr) 270px; }
+      .canvas { min-height: 370px; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 5; transform: translateX(-100%); transition: transform .2s ease; width: 246px; }
+      .sidebar.open { transform: translateX(0); }
+      .compact .sidebar { width: 246px; flex-basis: 246px; padding: 25px 16px 18px; }
+      .compact .brand-name, .compact .nav-label, .compact .nav-text, .compact .nav-badge, .compact .plan-card, .compact .profile-copy { display: initial; }
+      .compact .nav-label { display: block; }
+      .compact .nav-btn { justify-content: flex-start; padding: 11px 12px; }
+      .compact .profile { justify-content: flex-start; padding: 17px 7px 0; }
+      .main { width: 100%; }
+      .topbar { height: 62px; padding: 0 15px; }
+      .mobile-menu { display: inline-grid; place-items: center; }
+      .top-actions .share-label { display: none; }
+      .workspace { padding: 24px 15px 35px; }
+      .page-heading { align-items: flex-start; }
+      .heading-actions .quiet-button { display: none; }
+      .studio-layout, .roleplay-layout { grid-template-columns: 1fr; }
+      .canvas { min-height: 340px; }
+      .side-panel { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .side-panel .panel:first-child { grid-row: span 2; }
+      .feature-strip { grid-template-columns: 1fr; }
+      .feature-card { padding: 11px; }
+      .roleplay-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .roleplay-side .safety-note { grid-column: 1 / -1; }
+      .library-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 470px) {
+      .heading-actions { display: none; }
+      .side-panel { grid-template-columns: 1fr; }
+      .side-panel .panel:first-child { grid-row: auto; }
+      .canvas { min-height: 280px; }
+      .preview-footer { align-items: flex-start; flex-direction: column; }
+      .preview-buttons { width: 100%; }
+      .preview-buttons button { flex: 1; }
+      .messages { min-height: 300px; padding: 14px; }
+      .roleplay-side { display: block; }
+      .adult-badge { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">f</div>
+        <div class="brand-name">foto beauty<span>AI CREATIVE STUDIO</span></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="studio"><span class="nav-icon">✳</span><span class="nav-text">Studio</span></button>
+        <button class="nav-btn" data-view="roleplay"><span class="nav-icon">☷</span><span class="nav-text">Roleplay</span><span class="nav-badge">BETA</span></button>
+        <button class="nav-btn" data-view="library"><span class="nav-icon">▦</span><span class="nav-text">My creations</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="plan-card">
+          <strong>Your creative space</strong>
+          <p>Try the editing tools with your own media. This demo keeps files on your device.</p>
+          <button type="button" id="learnButton">Explore tools <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="profile"><div class="avatar" aria-hidden="true">P</div><div class="profile-copy"><strong>Prakash</strong><span>Personal workspace</span></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="icon-button mobile-menu" type="button" id="mobileMenu" aria-label="Open menu">☰</button>
+          <button class="icon-button" type="button" id="compactButton" aria-label="Toggle compact sidebar" title="Toggle compact sidebar">☷</button>
+          <div class="crumb">Workspace <span aria-hidden="true">/</span> <b id="crumbName">Studio</b></div>
+        </div>
+        <div class="top-actions">
+          <button class="quiet-button" type="button" id="shareButton"><span aria-hidden="true">↗</span> <span class="share-label">Share studio</span></button>
+          <button class="icon-button" type="button" id="helpButton" aria-label="About this demo" title="About this demo">?</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <section class="view active" id="studioView">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">Your creative space</p>
+              <h1>Make every moment<br class="mobile-break"> look its best.</h1>
+              <p class="subheading">Enhance, edit, and create — all in one studio.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="quiet-button" type="button" id="newProjectButton">＋ New project</button>
+              <button class="primary-button" type="button" id="uploadTopButton">↑ Upload media</button>
+            </div>
+          </div>
+
+          <div class="studio-layout">
+            <section class="preview-card" aria-label="Media preview">
+              <div class="preview-toolbar">
+                <span class="preview-label">Canvas</span>
+                <span class="preview-meta"><span class="live-dot"></span> Local preview <span aria-hidden="true">·</span> <span id="mediaTypeLabel">Image</span></span>
+              </div>
+              <div class="canvas" id="canvas">
+                <div class="art-scene" aria-hidden="true"><div class="shock-ring"></div><div class="shock-ring second"></div><div class="shock-ring third"></div><div class="shock-core"></div></div>
+                <svg width="0" height="0" aria-hidden="true" focusable="false"><filter id="ultraSharp" x="-10%" y="-10%" width="120%" height="120%"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 5 -1 0 -1 0" preserveAlpha="true"></feConvolveMatrix></filter></svg>
+                <img id="imagePreview" alt="Uploaded photo preview">
+                <video id="videoPreview" controls playsinline></video>
+                <div class="comparison-layer" id="comparisonLayer" hidden aria-label="Before and after comparison">
+                  <img class="comparison-image comparison-original" id="comparisonOriginal" alt="">
+                  <img class="comparison-image comparison-after" id="comparisonAfter" alt="">
+                  <span class="comparison-tag before">BEFORE</span>
+                  <span class="comparison-tag after">AFTER</span>
+                  <span class="comparison-divider" aria-hidden="true"></span>
+                </div>
+                <div class="empty-prompt">
+                  <div class="upload-symbol" aria-hidden="true">↑</div>
+                  <strong>Drop a photo or video to get started</strong>
+                  <p>JPG, PNG, WEBP, MP4, MOV · Processed locally in this demo</p>
+                  <button class="secondary-button" type="button" id="uploadCanvasButton">Choose a file</button>
+                </div>
+                <div class="canvas-caption"><strong>Shockwave concept</strong>Ambient animation · Demo preview</div>
+              </div>
+              <div class="comparison-controls" id="comparisonControls" hidden>
+                <label for="comparisonSlider">Before / after</label>
+                <input id="comparisonSlider" type="range" min="0" max="100" value="50" aria-label="Reveal more of the enhanced image">
+                <output id="comparisonValue" for="comparisonSlider">50%</output>
+              </div>
+              <div class="preview-footer">
+                <span class="file-name" id="fileName">Sample concept · Upload your own media to preview it here</span>
+                <div class="preview-buttons">
+                  <button class="secondary-button" type="button" id="beforeButton">Show original</button>
+                  <button class="secondary-button" type="button" id="exportButton">Export preview</button>
+                </div>
+              </div>
+              <input id="mediaInput" type="file" accept="image/*,video/*" hidden>
+            </section>
+
+            <aside class="side-panel">
+              <section class="panel">
+                <div class="panel-title-row"><h2 class="panel-title">Quick enhance</h2><button class="small-link" type="button" id="resetButton">Reset</button></div>
+                <button class="magic-button" type="button" id="enhanceButton"><span aria-hidden="true">✦</span> Auto enhance</button>
+                <button class="glamour-button" type="button" id="glamourButton" aria-pressed="false">✧ Enhance with UltraSharp</button>
+                <p class="glamour-note" id="glamourNote">Local demo uses browser filters. Run the local AI server for Real-ESRGAN enhancement.</p>
+                <div class="range-row">
+                  <div class="range-heading"><label for="brightness">Brightness</label><output id="brightnessValue">0</output></div>
+                  <input id="brightness" type="range" min="-50" max="50" value="0">
+                </div>
+                <div class="range-row">
+                  <div class="range-heading"><label for="contrast">Contrast</label><output id="contrastValue">0</output></div>
+                  <input id="contrast" type="range" min="-50" max="50" value="0">
+                </div>
+                <div class="range-row">
+                  <div class="range-heading"><label for="saturation">Color</label><output id="saturationValue">0</output></div>
+                  <input id="saturation" type="range" min="-50" max="50" value="0">
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-title-row"><h2 class="panel-title">AI model</h2></div>
+                <select class="model-select" id="modelSelect" aria-describedby="modelDescription">
+                  <option value="realistic-glamour">Realistic Glamour · Real-ESRGAN x4plus</option>
+                  <option value="ultrasharp">UltraSharp photo · Real-ESRGAN x4plus</option>
+                  <option value="cartoon">Art &amp; CG · Anime upscaler</option>
+                  <option value="openworld" disabled>Open-world game concept · Coming soon</option>
+                </select>
+                <p class="model-description" id="modelDescription">Realistic Glamour is a photo preset using the installed Real-ESRGAN x4plus model; it is not a separate glamour model.</p>
+                <fieldset class="feature-options">
+                  <legend>Enhancement features</legend>
+                  <label class="feature-option"><input id="highFidelityFeature" type="radio" name="enhancementProfile" value="photo" checked><span>Real Photo / High Fidelity<small>Uses the local photo upscaler.</small></span></label>
+                  <label class="feature-option"><input id="faceRestorationFeature" type="checkbox" disabled><span>Face Restoration<small>Unavailable: no face-restoration model is installed.</small></span></label>
+                  <label class="feature-option"><input id="artCgFeature" type="radio" name="enhancementProfile" value="art"><span>Art &amp; CG<small>Upscales existing anime / cartoon artwork; does not stylize photos.</small></span></label>
+                  <label class="feature-option"><input id="colorBalanceFeature" type="checkbox" checked><span>Color &amp; Lighting Balance<small>Uses the preview's brightness, contrast, and color controls.</small></span></label>
+                </fieldset>
+                <label class="prompt-label" for="aiDescription">AI description</label>
+                <textarea class="prompt-input" id="aiDescription" placeholder="Describe the style or details you want…" aria-describedby="promptNote"></textarea>
+                <div class="detail-options" aria-label="Image details to include in the prompt">
+                  <label><input type="checkbox" value="portrait"> Portrait</label>
+                  <label><input type="checkbox" value="landscape"> Landscape</label>
+                  <label><input type="checkbox" value="old scan"> Old scan</label>
+                  <label><input type="checkbox" value="AI art"> AI art</label>
+                  <label><input type="checkbox" value="blur"> Blur</label>
+                  <label><input type="checkbox" value="low resolution"> Low resolution</label>
+                  <label><input type="checkbox" value="dull colors"> Dull colors</label>
+                  <label><input type="checkbox" value="specific style" id="specificStyleFeature"> Specific style</label>
+                </div>
+                <input class="style-details" id="styleDetails" type="text" placeholder="Specific style details (optional)" aria-label="Specific style details">
+                <button class="prompt-enhancer" type="button" id="promptEnhancer">Prompt enhancer</button>
+                <p class="prompt-note" id="promptNote">The prompt helper runs locally, but the installed upscalers do not use prompts. Face restoration and prompt-based generation need additional models.</p>
+              </section>
+            </aside>
+          </div>
+
+          <div class="feature-strip">
+            <div class="feature-card"><div class="feature-icon" aria-hidden="true">◉</div><div><strong>Photo retouch</strong><span>Light, color &amp; portrait polish</span></div></div>
+            <div class="feature-card"><div class="feature-icon" aria-hidden="true">▶</div><div><strong>Video studio</strong><span>Preview clips and enhance frames</span></div></div>
+            <div class="feature-card"><div class="feature-icon" aria-hidden="true">✧</div><div><strong>AI creation</strong><span>Prompt-based image generation · Coming soon</span></div></div>
+          </div>
+          <p class="subheading" style="font-size:10px;margin-top:14px">Photo AI is optional and runs locally after setup. Cloud processing and video enhancement are not connected.</p>
+        </section>
+
+        <section class="view roleplay-view" id="roleplayView">
+          <div class="page-heading">
+            <div><p class="eyebrow">Story studio · beta</p><h1>Build a story together.</h1><p class="subheading">A fictional, non-explicit roleplay chat with visual concept prompts.</p></div>
+          </div>
+          <div class="roleplay-layout">
+            <section class="roleplay-card">
+              <div class="chat-head">
+                <div class="character-avatar" aria-hidden="true">✦</div>
+                <div><strong>Mira · The wandering artist</strong><span>Fictional character · 25+ · online</span></div>
+                <span class="adult-badge">ADULT CHARACTER</span>
+              </div>
+              <div class="messages" id="messages" aria-live="polite">
+                <div class="message">The rain has finally stopped. Mira steps into the lantern-lit garden, sketchbook tucked beneath one arm. “I found a quiet path by the old greenhouse. Want to help me choose what to paint?”</div>
+                <div class="message-note">Fictional, adult character · Keep the scene respectful and non-explicit.</div>
+              </div>
+              <form class="chat-compose" id="chatForm">
+                <input id="chatInput" autocomplete="off" placeholder="Write the next line of your story…" aria-label="Write a roleplay message">
+                <button class="primary-button" type="submit">Send</button>
+              </form>
+            </section>
+            <aside class="roleplay-side">
+              <section class="panel">
+                <h2>Character concept</h2>
+                <div class="character-art" aria-label="Abstract character concept artwork">Mira · lantern garden</div>
+                <p>A curious painter collecting small, ordinary moments from her travels.</p>
+                <button class="secondary-button" type="button" id="conceptButton" style="width:100%;margin-top:12px">Create a safe visual prompt</button>
+              </section>
+              <div class="safety-note"><strong>Respectful roleplay</strong><br>Characters are fictional adults. This demo supports non-explicit stories only and does not generate or upload images.</div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view library-view" id="libraryView">
+          <div class="page-heading">
+            <div><p class="eyebrow">Your workspace</p><h1>My creations</h1><p class="subheading">A preview of projects you can organize and share.</p></div>
+            <button class="primary-button" type="button" id="libraryNewButton">＋ New project</button>
+          </div>
+          <div class="library-grid">
+            <article class="library-item"><div class="library-art" aria-hidden="true">✦</div><strong>Lantern garden concept</strong><span>Roleplay · Just now</span></article>
+            <article class="library-item"><div class="library-art" aria-hidden="true">◉</div><strong>Soft portrait study</strong><span>Photo · Sample project</span></article>
+            <article class="library-item"><div class="library-art" aria-hidden="true">▶</div><strong>Weekend moments</strong><span>Video · Sample project</span></article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      const app = document.getElementById("app");
+      const sidebar = document.getElementById("sidebar");
+      const mediaInput = document.getElementById("mediaInput");
+      const canvas = document.getElementById("canvas");
+      const imagePreview = document.getElementById("imagePreview");
+      const videoPreview = document.getElementById("videoPreview");
+      const comparisonLayer = document.getElementById("comparisonLayer");
+      const comparisonOriginal = document.getElementById("comparisonOriginal");
+      const comparisonAfter = document.getElementById("comparisonAfter");
+      const comparisonControls = document.getElementById("comparisonControls");
+      const comparisonSlider = document.getElementById("comparisonSlider");
+      const fileName = document.getElementById("fileName");
+      const mediaTypeLabel = document.getElementById("mediaTypeLabel");
+      const toast = document.getElementById("toast");
+      const modelSelect = document.getElementById("modelSelect");
+      const ranges = ["brightness", "contrast", "saturation"];
+      let activeObjectUrl = null;
+      let enhancedObjectUrl = null;
+      let selectedMediaFile = null;
+      let glamourActive = false;
+      let toastTimer;
+
+      function notify(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2600);
+      }
+
+      function openPicker() { mediaInput.click(); }
+      function updateEnhanceButtonLabel() {
+        const modelNames = {
+          "realistic-glamour": "Realistic Glamour",
+          ultrasharp: "UltraSharp",
+          cartoon: "Art & CG",
+          openworld: "Open-world"
+        };
+        const modelName = modelNames[modelSelect.value] || "Realistic Glamour";
+        document.getElementById("glamourButton").textContent = "✧ Enhance with " + modelName;
+      }
+
+      document.getElementById("uploadTopButton").addEventListener("click", openPicker);
+      document.getElementById("uploadCanvasButton").addEventListener("click", openPicker);
+      document.getElementById("newProjectButton").addEventListener("click", openPicker);
+      document.getElementById("libraryNewButton").addEventListener("click", function () {
+        document.querySelector('[data-view="studio"]').click();
+        openPicker();
+      });
+
+      function updateFilters() {
+        const balanceEnabled = document.getElementById("colorBalanceFeature").checked;
+        const brightness = balanceEnabled ? Number(document.getElementById("brightness").value) : 0;
+        const contrast = balanceEnabled ? Number(document.getElementById("contrast").value) : 0;
+        const saturation = balanceEnabled ? Number(document.getElementById("saturation").value) : 0;
+        document.getElementById("brightnessValue").value = brightness > 0 ? "+" + brightness : brightness;
+        document.getElementById("contrastValue").value = contrast > 0 ? "+" + contrast : contrast;
+        document.getElementById("saturationValue").value = saturation > 0 ? "+" + saturation : saturation;
+        const sharp = glamourActive && !enhancedObjectUrl ? "url(#ultraSharp) " : "";
+        const filter = sharp + "brightness(" + (1 + brightness / 100) + ") contrast(" + (1 + contrast / 100) + ") saturate(" + (1 + saturation / 100) + ")";
+        imagePreview.style.filter = filter;
+        comparisonAfter.style.filter = filter;
+        videoPreview.style.filter = filter;
+        document.querySelector(".art-scene").style.filter = filter;
+      }
+
+      function updateComparisonPosition() {
+        const position = Number(comparisonSlider.value);
+        comparisonLayer.style.setProperty("--comparison-position", position + "%");
+        document.getElementById("comparisonValue").value = position + "%";
+      }
+
+      comparisonSlider.addEventListener("input", updateComparisonPosition);
+      document.getElementById("colorBalanceFeature").addEventListener("change", function () {
+        ranges.forEach(function (name) {
+          document.getElementById(name).disabled = !this.checked;
+        }, this);
+        updateFilters();
+      });
+
+      function sharpenCanvas(context, width, height) {
+        if (width < 3 || height < 3) return;
+        const imageData = context.getImageData(0, 0, width, height);
+        const pixels = imageData.data;
+        const rowLength = width * 4;
+        let rowAbove = pixels.slice(0, rowLength);
+        let rowCurrent = pixels.slice(rowLength, rowLength * 2);
+
+        for (let y = 1; y < height - 1; y++) {
+          const rowBelow = pixels.slice((y + 1) * rowLength, (y + 2) * rowLength);
+          const rowStart = y * rowLength;
+          for (let x = 1; x < width - 1; x++) {
+            const offset = x * 4;
+            for (let channel = 0; channel < 3; channel++) {
+              const sharpened = 5 * rowCurrent[offset + channel]
+                - rowCurrent[offset - 4 + channel]
+                - rowCurrent[offset + 4 + channel]
+                - rowAbove[offset + channel]
+                - rowBelow[offset + channel];
+              pixels[rowStart + offset + channel] = Math.max(0, Math.min(255, sharpened));
+            }
+          }
+          rowAbove = rowCurrent;
+          rowCurrent = rowBelow;
+        }
+        context.putImageData(imageData, 0, 0);
+      }
+
+      ranges.forEach(function (name) {
+        document.getElementById(name).addEventListener("input", updateFilters);
+      });
+
+      mediaInput.addEventListener("change", function () {
+        const file = mediaInput.files && mediaInput.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+          notify("Choose an image or video file.");
+          mediaInput.value = "";
+          return;
+        }
+        if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+        if (enhancedObjectUrl) URL.revokeObjectURL(enhancedObjectUrl);
+        selectedMediaFile = file;
+        enhancedObjectUrl = null;
+        glamourActive = false;
+        comparisonLayer.hidden = true;
+        comparisonControls.hidden = true;
+        comparisonOriginal.removeAttribute("src");
+        comparisonAfter.removeAttribute("src");
+        comparisonSlider.value = 50;
+        updateComparisonPosition();
+        document.getElementById("glamourButton").setAttribute("aria-pressed", "false");
+        document.getElementById("exportButton").textContent = "Export preview";
+        imagePreview.dataset.original = "false";
+        videoPreview.dataset.original = "false";
+        document.getElementById("beforeButton").textContent = "Show original";
+        activeObjectUrl = URL.createObjectURL(file);
+        canvas.classList.add("has-media");
+        fileName.textContent = file.name;
+        const isVideo = file.type.startsWith("video/");
+        mediaTypeLabel.textContent = isVideo ? "Video" : "Image";
+        imagePreview.style.display = isVideo ? "none" : "block";
+        videoPreview.style.display = isVideo ? "block" : "none";
+        if (isVideo) {
+          videoPreview.src = activeObjectUrl;
+          imagePreview.removeAttribute("src");
+        } else {
+          imagePreview.src = activeObjectUrl;
+          videoPreview.pause();
+          videoPreview.removeAttribute("src");
+          videoPreview.load();
+        }
+        updateFilters();
+        notify("Media loaded locally. Your file was not uploaded.");
+      });
+
+      document.getElementById("enhanceButton").addEventListener("click", function () {
+        const colorBalance = document.getElementById("colorBalanceFeature");
+        colorBalance.checked = true;
+        ranges.forEach(function (name) { document.getElementById(name).disabled = false; });
+        document.getElementById("brightness").value = 8;
+        document.getElementById("contrast").value = 12;
+        document.getElementById("saturation").value = 9;
+        updateFilters();
+        notify("Demo enhancement applied to the preview.");
+      });
+      document.getElementById("glamourButton").addEventListener("click", async function (event) {
+        if (!selectedMediaFile || mediaTypeLabel.textContent === "Video") {
+          notify(mediaTypeLabel.textContent === "Video" ? "Choose a photo; video AI enhancement is not connected yet." : "Upload a photo first.");
+          return;
+        }
+        const selectedModel = modelSelect.value;
+        if (selectedModel === "openworld") {
+          notify("Prompt-based open-world image generation is not installed.");
+          return;
+        }
+
+        if (document.getElementById("colorBalanceFeature").checked) {
+          const settings = selectedModel === "realistic-glamour"
+            ? [4, 10, 5]
+            : selectedModel === "ultrasharp" ? [0, 0, 0] : [0, 3, 0];
+          document.getElementById("brightness").value = settings[0];
+          document.getElementById("contrast").value = settings[1];
+          document.getElementById("saturation").value = settings[2];
+        }
+        glamourActive = true;
+        imagePreview.dataset.original = "false";
+        videoPreview.dataset.original = "false";
+        document.getElementById("beforeButton").textContent = "Show original";
+        document.getElementById("glamourButton").setAttribute("aria-pressed", "true");
+        document.getElementById("exportButton").textContent = "Export 4K PNG";
+        updateFilters();
+
+        if (window.location.protocol === "file:") {
+          notify("Demo effect only. Start the local AI server and open http://127.0.0.1:8765/ for AI enhancement.");
+          return;
+        }
+        if (window.location.hostname !== "127.0.0.1" && window.location.hostname !== "localhost") {
+          notify("The AI service is local-only. Open this studio at http://127.0.0.1:8765/ on your PC.");
+          return;
+        }
+
+        const button = event.currentTarget;
+        button.disabled = true;
+        modelSelect.disabled = true;
+        button.textContent = "Enhancing locally…";
+        try {
+          const response = await fetch("/api/enhance?model=" + encodeURIComponent(selectedModel), {
+            method: "POST",
+            headers: { "Content-Type": selectedMediaFile.type },
+            body: selectedMediaFile
+          });
+          if (!response.ok) {
+            const message = await response.text();
+            notify((message || "Local AI enhancement failed.") + " Preview is still a browser-only effect.");
+            return;
+          }
+          const result = await response.blob();
+          if (result.type !== "image/png") {
+            notify("The local AI service returned an unsupported image format.");
+            return;
+          }
+          if (enhancedObjectUrl) URL.revokeObjectURL(enhancedObjectUrl);
+          enhancedObjectUrl = URL.createObjectURL(result);
+          imagePreview.src = enhancedObjectUrl;
+          imagePreview.style.display = "none";
+          comparisonOriginal.src = activeObjectUrl;
+          comparisonAfter.src = enhancedObjectUrl;
+          comparisonSlider.value = 50;
+          updateComparisonPosition();
+          comparisonLayer.hidden = false;
+          comparisonControls.hidden = false;
+          imagePreview.dataset.original = "false";
+          document.getElementById("beforeButton").textContent = "Show original";
+          updateFilters();
+          const completionMessages = {
+            "realistic-glamour": "Realistic Glamour photo upscaling finished on this PC.",
+            ultrasharp: "UltraSharp photo enhancement finished on this PC.",
+            cartoon: "Art & CG artwork upscaled locally."
+          };
+          notify(completionMessages[selectedModel] || "Local enhancement finished on this PC.");
+        } catch (error) {
+          if (error instanceof TypeError) {
+            notify("Could not reach the local AI server. Start it with .\\start-local-ai.ps1.");
+          } else {
+            throw error;
+          }
+        } finally {
+          button.disabled = false;
+          modelSelect.disabled = false;
+          updateEnhanceButtonLabel();
+        }
+      });
+      document.getElementById("resetButton").addEventListener("click", function () {
+        ranges.forEach(function (name) { document.getElementById(name).value = 0; });
+        glamourActive = Boolean(enhancedObjectUrl);
+        imagePreview.dataset.original = "false";
+        videoPreview.dataset.original = "false";
+        if (enhancedObjectUrl) {
+          imagePreview.src = enhancedObjectUrl;
+          imagePreview.style.display = "none";
+          comparisonLayer.hidden = false;
+          comparisonControls.hidden = false;
+          comparisonSlider.value = 50;
+          updateComparisonPosition();
+        }
+        document.getElementById("beforeButton").textContent = "Show original";
+        document.getElementById("glamourButton").setAttribute("aria-pressed", String(glamourActive));
+        document.getElementById("exportButton").textContent = glamourActive ? "Export 4K PNG" : "Export preview";
+        updateFilters();
+        notify("Preview settings reset.");
+      });
+      document.getElementById("beforeButton").addEventListener("click", function (event) {
+        const showingOriginal = imagePreview.dataset.original !== "true";
+        imagePreview.dataset.original = showingOriginal ? "true" : "false";
+        videoPreview.dataset.original = showingOriginal ? "true" : "false";
+        if (enhancedObjectUrl) {
+          comparisonLayer.hidden = showingOriginal;
+          comparisonControls.hidden = showingOriginal;
+          imagePreview.style.display = showingOriginal ? "block" : "none";
+          imagePreview.style.filter = "none";
+          imagePreview.src = showingOriginal ? activeObjectUrl : enhancedObjectUrl;
+          event.currentTarget.textContent = showingOriginal ? "Show comparison" : "Show original";
+          return;
+        }
+        event.currentTarget.textContent = showingOriginal ? "Show edit" : "Show original";
+        if (showingOriginal) {
+          imagePreview.style.filter = "none";
+          videoPreview.style.filter = "none";
+        } else {
+          updateFilters();
+        }
+      });
+
+      modelSelect.addEventListener("change", function () {
+        const descriptions = {
+          "realistic-glamour": "Realistic Glamour is a photo preset using the installed Real-ESRGAN x4plus model; it is not a separate glamour model.",
+          ultrasharp: "UltraSharp uses the same local Real-ESRGAN x4plus photo model with the high-detail preset.",
+          cartoon: "Art & CG uses the anime upscaler for existing artwork; it does not cartoonize photos.",
+          openworld: "Prompt-driven open-world game artwork needs a separate generative model and is not installed."
+        };
+        document.getElementById("modelDescription").textContent = descriptions[modelSelect.value];
+        document.getElementById("artCgFeature").checked = modelSelect.value === "cartoon";
+        document.getElementById("highFidelityFeature").checked = modelSelect.value !== "cartoon" && modelSelect.value !== "openworld";
+        updateEnhanceButtonLabel();
+      });
+
+      document.getElementById("highFidelityFeature").addEventListener("change", function () {
+        if (!this.checked) return;
+        if (modelSelect.value === "cartoon" || modelSelect.value === "openworld") {
+          modelSelect.value = "realistic-glamour";
+          modelSelect.dispatchEvent(new Event("change"));
+        }
+      });
+      document.getElementById("artCgFeature").addEventListener("change", function () {
+        if (!this.checked) return;
+        modelSelect.value = "cartoon";
+        modelSelect.dispatchEvent(new Event("change"));
+      });
+
+      document.getElementById("promptEnhancer").addEventListener("click", function () {
+        const promptField = document.getElementById("aiDescription");
+        const brief = promptField.dataset.enhanced === "true"
+          ? promptField.dataset.brief
+          : promptField.value.trim();
+        const details = Array.from(document.querySelectorAll(".detail-options input:checked"))
+          .map(function (input) { return input.value; });
+        const customStyle = document.getElementById("specificStyleFeature").checked
+          ? document.getElementById("styleDetails").value.trim()
+          : "";
+        const profileNames = {
+          "realistic-glamour": "Realistic Glamour / Real Photo high fidelity",
+          ultrasharp: "UltraSharp high-fidelity photo",
+          cartoon: "Art & CG artwork"
+        };
+        const profile = profileNames[modelSelect.value] || "Real Photo high fidelity";
+        const promptParts = [
+          "Enhance the existing image as " + profile + "; preserve the original subject, identity, composition, and natural detail.",
+          details.length ? "Image type or condition: " + details.join(", ") + "." : "",
+          customStyle ? "Specific style direction: " + customStyle + "." : "",
+          document.getElementById("colorBalanceFeature").checked
+            ? "Keep color and lighting balanced, natural, and consistent with the source."
+            : "",
+          brief ? "Requested direction: " + brief : "",
+          "Avoid invented details, excessive smoothing, halos, and changes to facial structure."
+        ].filter(Boolean);
+        promptField.dataset.brief = brief;
+        promptField.dataset.enhanced = "true";
+        promptField.value = promptParts.join(" ");
+        notify("Prompt refined locally. The installed upscaler does not read prompts.");
+      });
+      document.getElementById("aiDescription").addEventListener("input", function () {
+        if (this.dataset.enhanced === "true") this.dataset.enhanced = "false";
+      });
+      document.getElementById("styleDetails").addEventListener("input", function () {
+        if (this.value.trim()) document.getElementById("specificStyleFeature").checked = true;
+      });
+
+      document.getElementById("exportButton").addEventListener("click", function () {
+        if (!imagePreview.src || !canvas.classList.contains("has-media") || mediaTypeLabel.textContent === "Video") {
+          notify(mediaTypeLabel.textContent === "Video" ? "Video export is not connected in this demo." : "Upload an image to export a preview.");
+          return;
+        }
+        const image = new Image();
+        image.onload = function () {
+          const output = document.createElement("canvas");
+          const scale = glamourActive ? 3840 / Math.max(image.naturalWidth, image.naturalHeight) : 1;
+          output.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          output.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = output.getContext("2d");
+          const balanceEnabled = document.getElementById("colorBalanceFeature").checked;
+          const brightness = balanceEnabled ? Number(document.getElementById("brightness").value) : 0;
+          const contrast = balanceEnabled ? Number(document.getElementById("contrast").value) : 0;
+          const saturation = balanceEnabled ? Number(document.getElementById("saturation").value) : 0;
+          context.filter = "brightness(" + (1 + brightness / 100) + ") contrast(" + (1 + contrast / 100) + ") saturate(" + (1 + saturation / 100) + ")";
+          context.drawImage(image, 0, 0, output.width, output.height);
+          if (glamourActive && !enhancedObjectUrl) sharpenCanvas(context, output.width, output.height);
+          const link = document.createElement("a");
+          link.download = glamourActive ? "foto-beauty-4k-upscale.png" : "foto-beauty-preview.png";
+          link.href = output.toDataURL("image/png");
+          link.click();
+          notify("Enhanced preview downloaded.");
+        };
+        image.onerror = function () { notify("This image could not be exported by the browser."); };
+        image.src = enhancedObjectUrl || imagePreview.src;
+      });
+
+      document.getElementById("shareButton").addEventListener("click", async function () {
+        const shareData = { title: "Foto Beauty AI", text: "Check out this creative studio prototype.", url: window.location.href };
+        try {
+          if (navigator.share) await navigator.share(shareData);
+          else {
+            await navigator.clipboard.writeText(window.location.href);
+            notify("Studio link copied. Your local media is not included.");
+          }
+        } catch (error) {
+          if (error.name !== "AbortError") notify("Could not share here. Copy the page URL to share this prototype.");
+        }
+      });
+      document.getElementById("helpButton").addEventListener("click", function () {
+        notify("Photo upscaling runs locally when Real-ESRGAN is installed. Prompt-based generation and video AI are not connected.");
+      });
+      document.getElementById("learnButton").addEventListener("click", function () {
+        notify("Try uploading an image or video, then adjust the preview controls.");
+      });
+      document.getElementById("compactButton").addEventListener("click", function () {
+        app.classList.toggle("compact");
+      });
+      document.getElementById("mobileMenu").addEventListener("click", function () {
+        sidebar.classList.toggle("open");
+      });
+
+      const viewNames = { studio: "Studio", roleplay: "Roleplay", library: "My creations" };
+      document.querySelectorAll(".nav-btn").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const view = button.dataset.view;
+          document.querySelectorAll(".nav-btn").forEach(function (item) { item.classList.toggle("active", item === button); });
+          document.querySelectorAll(".view").forEach(function (section) { section.classList.remove("active"); });
+          document.getElementById(view + "View").classList.add("active");
+          document.getElementById("crumbName").textContent = viewNames[view];
+          sidebar.classList.remove("open");
+        });
+      });
+
+      document.getElementById("chatForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+        const userMessage = document.createElement("div");
+        userMessage.className = "message user";
+        userMessage.textContent = text;
+        const messages = document.getElementById("messages");
+        messages.appendChild(userMessage);
+        input.value = "";
+        const reply = document.createElement("div");
+        reply.className = "message";
+        reply.textContent = "Mira smiles and turns the sketchbook toward you. “That could be a lovely direction. Let’s keep our story thoughtful and focus on the scene, the mood, and the details around us.”";
+        messages.appendChild(reply);
+        messages.scrollTop = messages.scrollHeight;
+      });
+      document.getElementById("conceptButton").addEventListener("click", function () {
+        document.getElementById("chatInput").value = "Let's paint the lantern garden at dusk.";
+        document.getElementById("chatInput").focus();
+        notify("Safe visual idea ready to add to your story.");
+      });
+
+      window.addEventListener("beforeunload", function () {
+        if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+        if (enhancedObjectUrl) URL.revokeObjectURL(enhancedObjectUrl);
+      });
+
+      if (window.location.hostname === "127.0.0.1" && window.location.port === "8765") {
+        fetch("/api/health")
+          .then(function (response) { return response.json(); })
+          .then(function (health) {
+            document.getElementById("glamourNote").textContent = health.status === "ready"
+              ? "Real-ESRGAN runs locally on this PC. Photos are not sent to a cloud service."
+              : "Run .\\setup-local-ai.ps1 in PowerShell to install the local AI model.";
+          })
+          .catch(function (error) {
+            if (error instanceof TypeError) {
+              document.getElementById("glamourNote").textContent = "Local AI server unavailable. Start it with .\\start-local-ai.ps1.";
+            } else {
+              throw error;
+            }
+          });
+      }
+    }());
+  </script>
+</body>
+</html>
